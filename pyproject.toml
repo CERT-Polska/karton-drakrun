@@ -28,7 +28,7 @@ karton-drakrun = "karton.drakrun:KartonDrakrun.main"
 packages = ["karton.drakrun"]
 
 [tool.setuptools.dynamic]
-version = {attr = "karton.triage.__version__.__version__"}
+version = {attr = "karton.drakrun.__version__.__version__"}
 
 [tool.ruff]
 extend-exclude = [
