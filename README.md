@@ -115,3 +115,5 @@ for the full flow (keypair generation, JWKS for the Gateway, token placement in 
 **Network:** apart from the Karton backend itself, the only outgoing connection this
 service makes is to your DRAKVUF Sandbox API
 ([documentation](https://drakvuf-sandbox.readthedocs.io/en/latest/)).
+
+<img width="1920" height="428" alt="image" src="https://github.com/user-attachments/assets/d5d3d1c3-c579-43a8-9404-5f3794f41b6a" />
