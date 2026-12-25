@@ -156,7 +156,7 @@ class KartonDrakrun(Karton):
             self.log.warning(f"Retrying status check after error: {e}")
 
     async def _wait_for_analysis(
-        self, session: RetryClient, uid: str
+        self, session: RetryClient, uid: str, task_uid: str
     ) -> dict[str, Any] | None:
 
         await self._wait_for_analysis_start(session, uid)
@@ -167,7 +167,7 @@ class KartonDrakrun(Karton):
         while (elapsed := time() - analysis_start) < ANALYSIS_WAIT_LIMIT:
             if self.debug:
                 print(
-                    f"({self.current_task.task_uid}) Polling for {uid} results "
+                    f"({task_uid}) Polling for {uid} results "
                     f"(elapsed {int(elapsed)} / {ANALYSIS_WAIT_LIMIT} seconds)..."
                 )
             try:
@@ -248,16 +248,14 @@ class KartonDrakrun(Karton):
             await self._send_final_task(sample_resource, dumps_metadata, analysis_files)
 
     async def _send_analysis_update_task(
-        self, sample_resource: RemoteResource, uid: str
+        self, sample_resource: RemoteResource, uid: str, root_uid: str
     ):
         task = Task(
             headers={"type": "sample", "stage": "analyzed"},
             payload={
                 "sample": sample_resource,
                 "attributes": {
-                    "drakrun": [
-                        {"drakrun_id": uid, "karton_id": self.current_task.root_uid}
-                    ],
+                    "drakrun": [{"drakrun_id": uid, "karton_id": root_uid}],
                 },
             },
         )
@@ -325,9 +323,9 @@ class KartonDrakrun(Karton):
                 archive_password=archive_password,
             )
 
-            await self._send_analysis_update_task(sample_resource, uid)
+            await self._send_analysis_update_task(sample_resource, uid, task.root_uid)
 
-            metadata = await self._wait_for_analysis(session, uid)
+            metadata = await self._wait_for_analysis(session, uid, task.task_uid)
             if not metadata:
                 self.log.error("Analysis failed, skipping result fetch")
                 return
